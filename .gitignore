@@ -1,0 +1,7 @@
+.idea
+.env
+/config
+/tmp
+.vscode
+bin/
+*.exe
