@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
 	"github.com/google/uuid"
 )
 

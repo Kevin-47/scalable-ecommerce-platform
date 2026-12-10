@@ -1,4 +1,4 @@
-module github.com/aaravmahajanofficial/scalable-ecommerce-platform
+module github.com/Kevin-47/scalable-ecommerce-platform
 
 go 1.26.5
 

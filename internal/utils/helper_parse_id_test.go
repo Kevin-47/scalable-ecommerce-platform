@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	errors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
+	errors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

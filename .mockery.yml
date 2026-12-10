@@ -11,31 +11,31 @@ require-template-schema-exists: true
 template: testify
 template-schema: "{{.Template}}.schema.json"
 packages:
-  github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/cache:
+  github.com/Kevin-47/scalable-ecommerce-platform/internal/cache:
     config:
       all: true
       dir: "{{.InterfaceDir}}/mocks"
       filename: "{{.InterfaceName}}_mock.go"
       pkgname: "mocks"
-  github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories:
+  github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories:
     config:
       all: true
       dir: "{{.InterfaceDir}}/mocks"
       filename: "{{.InterfaceName}}_mock.go"
       pkgname: "mocks"
-  github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/services:
+  github.com/Kevin-47/scalable-ecommerce-platform/internal/services:
     config:
       all: true
       dir: "{{.InterfaceDir}}/mocks"
       filename: "{{.InterfaceName}}_mock.go"
       pkgname: "mocks"
-  github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/sendGrid:
+  github.com/Kevin-47/scalable-ecommerce-platform/pkg/sendgrid:
     config:
       all: true
       dir: "{{.InterfaceDir}}/mocks"
       filename: "{{.InterfaceName}}_mock.go"
       pkgname: "mocks"
-  github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/stripe:
+  github.com/Kevin-47/scalable-ecommerce-platform/pkg/stripe:
     config:
       all: true
       dir: "{{.InterfaceDir}}/mocks"

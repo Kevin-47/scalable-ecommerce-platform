@@ -59,8 +59,8 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-aaravmahajan2003@gmail.com.
+reported to the community leaders responsible for enforcement via GitHub at
+https://github.com/Kevin-47/scalable-ecommerce-platform/issues (Author: kevingeorge).
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

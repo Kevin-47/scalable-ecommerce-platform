@@ -5,9 +5,9 @@ import (
 	"context"
 	"time"
 
-	appError "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
-	models "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
-	repository "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories"
+	appError "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
+	models "github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
+	repository "github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"go.opentelemetry.io/otel"

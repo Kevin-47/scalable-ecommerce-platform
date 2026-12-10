@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )

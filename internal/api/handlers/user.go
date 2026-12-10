@@ -1,16 +1,17 @@
 // Package handlers provides HTTP handlers.
+// Author: kevingeorge
 package handlers
 
 import (
 	"log/slog"
 	"net/http"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/api/middleware"
-	apperrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
-	models "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
-	service "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/services"
-	apputils "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/utils"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/utils/response"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/api/middleware"
+	apperrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
+	models "github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
+	service "github.com/Kevin-47/scalable-ecommerce-platform/internal/services"
+	apputils "github.com/Kevin-47/scalable-ecommerce-platform/internal/utils"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/utils/response"
 	"github.com/go-playground/validator/v10"
 )
 

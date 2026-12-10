@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/config"
-	repository "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
+	repository "github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories"
 	"github.com/alicebob/miniredis/v2"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"

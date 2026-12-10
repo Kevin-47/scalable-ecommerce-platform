@@ -9,7 +9,7 @@ I take the security of **Scalable-Ecommerce-Platform** seriously. If you discove
 *   **Do not exploit the vulnerability** beyond what is necessary to demonstrate it.
 *   **Do not engage in any activity that could disrupt my services or compromise user data.**
 
-To report a security vulnerability, please email me at **`aaravmahajan2003@gmail.com`**. I aim to acknowledge your report within 48 hours and provide a more detailed response within 7 days with information on the next steps.
+To report a security vulnerability, please open a private security advisory at **`https://github.com/Kevin-47/scalable-ecommerce-platform/security/advisories`** or contact **kevingeorge** (`@Kevin-47`) via GitHub. I aim to acknowledge your report within 48 hours and provide a more detailed response within 7 days with information on the next steps.
 
 ## Our Commitment
 

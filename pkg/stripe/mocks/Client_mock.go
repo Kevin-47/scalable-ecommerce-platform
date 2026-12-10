@@ -5,7 +5,7 @@
 package mocks
 
 import (
-	stripe0 "github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/stripe"
+	stripe0 "github.com/Kevin-47/scalable-ecommerce-platform/pkg/stripe"
 	mock "github.com/stretchr/testify/mock"
 	"github.com/stripe/stripe-go/v87"
 )

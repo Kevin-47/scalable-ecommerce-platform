@@ -1,5 +1,5 @@
 # Stage 1 - Build
-FROM golang:1.27-bookworm AS build
+FROM golang:1.26-bookworm AS build
 
 WORKDIR /go/src/app
 
@@ -17,6 +17,10 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/scalable-ecommerc
 
 # Stage 2 - Minimal Runtime
 FROM gcr.io/distroless/static-debian12:nonroot
+
+LABEL org.opencontainers.image.authors="kevingeorge" \
+      org.opencontainers.image.source="https://github.com/Kevin-47/scalable-ecommerce-platform" \
+      org.opencontainers.image.title="scalable-ecommerce-platform"
 
 COPY --from=build /app/scalable-ecommerce /app/scalable-ecommerce
 

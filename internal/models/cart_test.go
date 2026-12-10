@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
 )
 
 func TestCartItem_JSONSerialization(t *testing.T) {

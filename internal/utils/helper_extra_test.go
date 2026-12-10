@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	errors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
+	errors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"

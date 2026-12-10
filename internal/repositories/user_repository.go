@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	models "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
+	models "github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
 	"github.com/google/uuid"
 )
 

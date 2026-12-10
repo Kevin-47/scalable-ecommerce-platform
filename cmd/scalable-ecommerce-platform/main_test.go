@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/config"
-	repository "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories"
-	repoMocks "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories/mocks"
-	sendgridMocks "github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/sendgrid/mocks"
-	stripeMocks "github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/stripe/mocks"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
+	repository "github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories"
+	repoMocks "github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories/mocks"
+	sendgridMocks "github.com/Kevin-47/scalable-ecommerce-platform/pkg/sendgrid/mocks"
+	stripeMocks "github.com/Kevin-47/scalable-ecommerce-platform/pkg/stripe/mocks"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -31,7 +31,7 @@ func TestGetSwaggerHost(t *testing.T) {
 			},
 		}
 		host := getSwaggerHost(cfg)
-		assert.Equal(t, "local:8085", host)
+		assert.Equal(t, "localhost:8085", host)
 	})
 }
 

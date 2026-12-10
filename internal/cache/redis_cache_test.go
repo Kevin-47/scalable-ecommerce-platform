@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/cache"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/config"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/cache"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
 	"github.com/go-redis/redismock/v9"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"

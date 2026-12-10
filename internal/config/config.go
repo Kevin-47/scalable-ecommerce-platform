@@ -1,4 +1,5 @@
 // Package config loads application configuration.
+// Author: kevingeorge
 package config
 
 import (

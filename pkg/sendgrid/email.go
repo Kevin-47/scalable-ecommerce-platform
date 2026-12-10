@@ -5,7 +5,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/sendgrid/sendgrid-go"
 	"github.com/sendgrid/sendgrid-go/helpers/mail"

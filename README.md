@@ -1,462 +1,265 @@
 # Scalable E-commerce Platform
 
-A modern, high-performance e-commerce backend platform built with Go, designed for scalability, reliability, and maintainability. This platform provides a comprehensive API for managing users, products, shopping carts, orders, payments, and notifications.
+[![Go Version](https://img.shields.io/badge/Go-1.26.5-00ADD8?style=flat&logo=go)](https://go.dev/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/Kevin-47/scalable-ecommerce-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Kevin-47/scalable-ecommerce-platform/actions/workflows/ci.yml)
+[![Author](https://img.shields.io/badge/Author-kevingeorge-1f2937?style=flat&logo=github)](https://github.com/Kevin-47)
 
-# Features
+A modern, production-grade e-commerce backend platform built with Go, engineered for high scalability, fault tolerance, observability, and clean maintainability. It provides a comprehensive RESTful API for managing users, product catalogs, shopping carts, orders, Stripe payments, and SendGrid email notifications.
 
-### Core Functionality
-- **User Management**: Registration, authentication, and profile management
-- **Product Catalog**: Full CRUD operations for product management
-- **Shopping Cart**: Add, update, and manage cart items
-- **Order Processing**: Complete order lifecycle management
-- **Payment Integration**: Stripe payment processing with webhook support
-- **Notification System**: Email notifications via SendGrid
+> **Author:** [kevingeorge](https://github.com/Kevin-47) (`@Kevin-47`)  
+> **Repository:** [Kevin-47/scalable-ecommerce-platform](https://github.com/Kevin-47/scalable-ecommerce-platform)
 
-### Technical Features
-- **RESTful API**: Well-documented API endpoints with Swagger/OpenAPI
-- **JWT Authentication**: Secure token-based authentication
-- **Database Integration**: PostgreSQL with optimized queries
-- **Redis Caching**: High-performance caching layer
-- **Rate Limiting**: Built-in request rate limiting
-- **Health Checks**: Comprehensive health monitoring endpoints
-- **Observability**: OpenTelemetry integration for tracing and metrics
-- **Docker Support**: Containerized deployment ready
-- **Cross-Platform Builds**: Support for Linux, macOS, and Windows
+---
 
 ## Table of Contents
 
+- [Architecture & Design](#architecture--design)
+- [Features](#features)
+- [Milestones & Roadmap](#milestones--roadmap)
 - [Prerequisites](#prerequisites)
-- [Installation](#installation)
+- [Quick Start](#quick-start)
 - [Configuration](#configuration)
-- [Running the Application](#running-the-application)
-- [API Documentation](#api-documentation)
-- [Development](#development)
-- [Testing](#testing)
-- [Deployment](#deployment)
+- [API Endpoints](#api-endpoints)
+- [Project Structure](#project-structure)
+- [Testing & Quality](#testing--quality)
+- [Observability & Security](#observability--security)
 - [Contributing](#contributing)
 - [License](#license)
 
+---
+
+## Architecture & Design
+
+The platform follows a **layered Clean Architecture** pattern that separates HTTP transport, business logic, data persistence, and external integrations behind well-defined Go interfaces.
+
+```mermaid
+flowchart LR
+    Client([Client / Frontend / Stripe]) --> OTel[OpenTelemetry + Metrics + Logging]
+    OTel --> Router[HTTP ServeMux /api/v1]
+    Router --> Auth[JWT Auth Middleware]
+    Router --> Webhook[Stripe Webhook Signature Check]
+
+    Auth --> Handlers[API Handlers]
+    Webhook --> Handlers
+
+    Handlers --> Services[Business Services]
+    Services --> Cache[(Redis Cache & Rate Limiter)]
+    Services --> Repos[Repositories]
+    Repos --> PG[(PostgreSQL)]
+
+    Services --> Stripe[Stripe API]
+    Services --> SendGrid[SendGrid Email API]
+
+    App[App /metrics] --> Prom[(Prometheus)]
+```
+
+### Core Design Principles
+- **Interface-Driven Decoupling**: Every repository, cache, service, and external client (`Stripe`, `SendGrid`) is backed by an interface with generated mocks for isolated unit testing.
+- **Resilient Middleware Pipeline**: Requests flow through OpenTelemetry tracing (`otelhttp`), Prometheus instrumentation, structured `slog` request logging, and HS256 JWT authentication.
+- **Cache-Aside & Rate Limiting**: Redis powers both low-latency caching with configurable TTLs and sliding-window rate limiting on sensitive endpoints.
+- **Graceful Shutdown**: Listens for `SIGINT`/`SIGTERM`, drains active HTTP connections within the configured timeout, and cleanly closes database, Redis, and OTel tracer resources.
+- **Container-First Deployment**: Multi-stage `Dockerfile` produces a minimal, non-root `distroless` runtime image.
+
+---
+
+## Features
+
+### Core E-commerce Capabilities
+- **User Management**: Registration, bcrypt password hashing, JWT login, and authenticated profile retrieval.
+- **Product Catalog**: Create, update, fetch, and paginate products with input validation and HTML sanitization.
+- **Shopping Cart**: Persistent cart management with item addition and quantity updates.
+- **Order Lifecycle**: Transactional order creation from cart items, order listing/lookup, and status transitions.
+- **Payment Processing**: Stripe payment intent creation, payment tracking, and signature-verified Stripe webhook handling.
+- **Notification System**: Transactional email notifications via SendGrid with persistent notification history.
+
+### Platform & Operational Features
+- **RESTful API + Swagger/OpenAPI**: Interactive API documentation served at `/swagger/index.html`.
+- **Health Probes**: Kubernetes-ready `/livez` (liveness) and `/readyz` (readiness for Postgres, Redis, and Stripe).
+- **Observability**: Prometheus `/metrics` endpoint, OpenTelemetry OTLP trace export, and JSON `slog` logging.
+- **Cross-Platform Builds**: Makefile targets for Linux, macOS, and Windows (`amd64` and `arm64`).
+
+---
+
+## Milestones & Roadmap
+
+### Completed Milestones
+- [x] **M1 — Foundation & Core Domain**: Project layout, `cleanenv` YAML + environment configuration, PostgreSQL & Redis initialization, and domain models.
+- [x] **M2 — API & Business Logic**: Full REST endpoints for Users, Products, Carts, Orders, Payments, and Notifications with JWT auth and input validation.
+- [x] **M3 — External Integrations**: Stripe payment & webhook processing and SendGrid email delivery behind mockable interfaces.
+- [x] **M4 — Observability & Reliability**: OpenTelemetry tracing, Prometheus metrics, `/livez` & `/readyz` health checks, and Redis rate limiting.
+- [x] **M5 — Testing & CI/CD**: Unit tests across handlers, services, repositories, cache, and middleware, plus GitHub Actions CI, CodeQL, security scanning, and multi-platform release workflows.
+
+### Upcoming Roadmap
+- [ ] **v1.1 — Database Migrations & Seeding**: Versioned SQL migrations (`golang-migrate`) and seed scripts for local development.
+- [ ] **v1.2 — Inventory Reservations & Idempotency**: Optimistic locking / stock reservation during checkout and idempotency keys on order/payment creation.
+- [ ] **v1.3 — Role-Based Access Control (RBAC)**: Distinct `customer` and `admin` scopes for catalog management and order fulfillment.
+- [ ] **v1.4 — Async Event Workers**: Background job queue (Redis Streams / NATS) for decoupled email notifications and webhook retries.
+- [ ] **v2.0 — Multi-Region & GraphQL/gRPC Gateway**: Read-replica routing, distributed cache invalidation, and optional gRPC internal service endpoints.
+
+---
+
 ## Prerequisites
 
-- **Go**: Version 1.22 or higher
-- **PostgreSQL**: Version 12 or higher
-- **Redis**: Version 6 or higher
-- **Docker** (optional): For containerized deployment
-- **Make**: For using the provided Makefile commands
+- **Go**: Version `1.26.5` or higher
+- **PostgreSQL**: Version `12` or higher
+- **Redis**: Version `6` or higher
+- **Docker & Docker Compose** (optional, recommended for local stack)
+- **Make** (optional, for Makefile automation)
 
-## Installation
+---
+
+## Quick Start
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/aaravmahajanofficial/Scalable-Ecommerce-Platform.git
-cd Scalable-Ecommerce-Platform
+git clone https://github.com/Kevin-47/scalable-ecommerce-platform.git
+cd scalable-ecommerce-platform
 ```
 
-### 2. Install Dependencies
+### 2. Run with Docker Compose (Recommended)
 
 ```bash
+cp .env.example .env
+docker-compose up --build
+```
+
+This starts **PostgreSQL**, **Redis**, **Prometheus** (`http://localhost:9090`), and the **API Server** (`http://localhost:8085`).
+
+### 3. Run Locally with Go
+
+```bash
+# Copy example config and environment files
+cp .env.example .env
+mkdir -p config && cp config/local.yaml.example config/local.yaml
+
+# Install dependencies and run
 make deps
-```
-
-### 3. Install Development Tools
-
-```bash
-make tools-install
-```
-
-## Configuration
-
-### Environment Variables
-
-Create a configuration file or set the following environment variables:
-
-#### Required Variables
-```bash
-# Application Environment
-ENV=development
-
-# Database Configuration
-PG_HOST=localhost
-PG_PORT=5432
-PG_USER=your_db_user
-PG_PASSWORD=your_db_password
-PG_DBNAME=ecommerce_db
-PG_SSLMODE=disable
-
-# Redis Configuration
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_USER=your_redis_user
-REDIS_PASSWORD=your_redis_password
-
-# Security
-JWT_KEY=your_super_secret_jwt_key
-JWT_EXPIRY_HOURS=24
-
-# Stripe Configuration
-STRIPE_API_KEY=sk_test_your_stripe_secret_key
-STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
-STRIPE_SUPPORTED_CURRENCIES=inr,usd,eur
-
-# SendGrid Configuration
-API_KEY=your_sendgrid_api_key
-FROM_EMAIL=noreply@yourcompany.com
-FROM_NAME=Your Company Name
-SMSENABLED=false
-```
-
-#### Optional Variables
-```bash
-# HTTP Server Configuration
-HTTP_ADDRESS=:8085
-HTTP_READ_TIMEOUT=30s
-HTTP_WRITE_TIMEOUT=30s
-HTTP_IDLE_TIMEOUT=120s
-
-# OpenTelemetry Configuration
-OTEL_SERVICE_NAME=scalable-ecommerce-platform
-OTEL_EXPORTER_ENDPOINT=http://localhost:4318/v1/traces
-OTEL_TRACES_SAMPLER_ARG=1.0
-
-# Cache Configuration
-CACHE_DEFAULT_TTL=5m
-
-# Rate Limiting
-RATE_LIMIT_REQUESTS=100
-RATE_LIMIT_WINDOW=1m
-```
-
-### Configuration File
-
-Alternatively, create a YAML configuration file (e.g., `config/local.yaml`):
-
-```yaml
-env: development
-http_server:
-  ADDRESS: ":8085"
-  READ_TIMEOUT: 30s
-  WRITE_TIMEOUT: 30s
-  IDLE_TIMEOUT: 120s
-  SHUTDOWN_TIMEOUT: 30s
-  GRACEFUL_SHUTDOWN_TIMEOUT: 5s
-
-database:
-  PG_HOST: localhost
-  PG_PORT: "5432"
-  PG_USER: your_db_user
-  PG_PASSWORD: your_db_password
-  PG_DBNAME: ecommerce_db
-  PG_SSLMODE: disable
-
-redis:
-  REDIS_HOST: localhost
-  REDIS_PORT: "6379"
-  REDIS_USER: your_redis_user
-  REDIS_PASSWORD: your_redis_password
-
-security:
-  JWT_KEY: your_super_secret_jwt_key
-  JWT_EXPIRY_HOURS: 24
-
-stripe:
-  API_KEY: sk_test_your_stripe_secret_key
-  WEBHOOK_SECRET: whsec_your_webhook_secret
-  SUPPORTED_CURRENCIES: ["inr", "usd", "eur"]
-
-sendgrid:
-  API_KEY: your_sendgrid_api_key
-  FROM_EMAIL: noreply@yourcompany.com
-  FROM_NAME: Your Company Name
-  SMSENABLED: false
-
-otel:
-  SERVICE_NAME: scalable-ecommerce-platform
-  EXPORTER_ENDPOINT: http://localhost:4318/v1/traces
-  SAMPLER_RATIO: 1.0
-
-cache:
-  default_ttl: 5m
-```
-
-## Running the Application
-
-### Development Mode
-
-1. **Start dependencies** (PostgreSQL and Redis)
-2. **Run the application**:
-
-```bash
-# Using Make
-make run
-
-# Or directly with Go
 go run ./cmd/scalable-ecommerce-platform --config config/local.yaml
 ```
 
-### Using Docker
+Once running:
+- **Swagger UI**: `http://localhost:8085/swagger/index.html`
+- **Liveness Probe**: `GET http://localhost:8085/livez`
+- **Readiness Probe**: `GET http://localhost:8085/readyz`
+- **Prometheus Metrics**: `GET http://localhost:8085/metrics`
 
-```bash
-# Build and run with Docker
-make docker-build
-make docker-run
+---
 
-# Or using docker-compose (if available)
-docker-compose up
-```
+## Configuration
 
-### Available Make Commands
+Configuration is loaded from a YAML file (`CONFIG_PATH` env var, `--config` flag, or `./config/local.yaml` by default) and can be overridden by environment variables.
 
-```bash
-# View all available commands
-make help
+See [`.env.example`](.env.example) and [`config/local.yaml.example`](config/local.yaml.example) for the complete reference of all supported keys:
+- `ENV`, `CONFIG_PATH`, `HTTP_ADDRESS`
+- `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DBNAME`, `PG_SSLMODE`
+- `REDIS_HOST`, `REDIS_PORT`, `REDIS_USER`, `REDIS_PASSWORD`, `REDIS_DB`
+- `JWT_KEY`, `JWT_EXPIRY_HOURS`
+- `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PAYMENT_METHODS`, `STRIPE_SUPPORTED_CURRENCIES`
+- `API_KEY`, `FROM_EMAIL`, `FROM_NAME`, `SMSENABLED` (SendGrid)
+- `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG`
+- `CACHE_DEFAULT_TTL`, `MAX_ATTEMPTS`, `WINDOW_SIZE`
 
-# Common commands
-make build          # Build the application
-make test           # Run tests
-make test-coverage  # Generate test coverage report
-make lint           # Run linter
-make fmt            # Format code
-make docs           # Generate API documentation
-make clean          # Clean build artifacts
-```
+---
 
-## API Documentation
+## API Endpoints
 
-### Swagger/OpenAPI Documentation
+All API routes are prefixed with `/api/v1`. Protected routes require `Authorization: Bearer <token>`.
 
-Once the application is running, access the interactive API documentation at:
+| Domain | Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :---: | :--- |
+| **Users** | `POST` | `/api/v1/users/register` | No | Register a new user account |
+| **Users** | `POST` | `/api/v1/users/login` | No | Authenticate and receive JWT |
+| **Users** | `GET` | `/api/v1/users/profile` | JWT | Get authenticated user profile |
+| **Products** | `POST` | `/api/v1/products` | JWT | Create a new product |
+| **Products** | `GET` | `/api/v1/products` | JWT | List products with pagination |
+| **Products** | `GET` | `/api/v1/products/{id}` | JWT | Get product by ID |
+| **Products** | `PUT` | `/api/v1/products/{id}` | JWT | Update an existing product |
+| **Carts** | `GET` | `/api/v1/carts` | JWT | Get current user's cart |
+| **Carts** | `POST` | `/api/v1/carts/items` | JWT | Add item to cart |
+| **Carts** | `PUT` | `/api/v1/carts/items` | JWT | Update cart item quantity |
+| **Orders** | `POST` | `/api/v1/orders` | JWT | Create a new order |
+| **Orders** | `GET` | `/api/v1/orders` | JWT | List user's orders |
+| **Orders** | `GET` | `/api/v1/orders/{id}` | JWT | Get order by ID |
+| **Orders** | `PATCH` | `/api/v1/orders/{id}/status` | JWT | Update order status |
+| **Payments** | `POST` | `/api/v1/payments` | JWT | Create/process a payment |
+| **Payments** | `GET` | `/api/v1/payments` | JWT | List user's payments |
+| **Payments** | `GET` | `/api/v1/payments/{id}` | JWT | Get payment by ID |
+| **Payments** | `POST` | `/api/v1/payments/webhook` | Stripe Sig | Handle Stripe webhook events |
+| **Notifications** | `POST` | `/api/v1/notifications/email` | JWT | Send an email notification |
+| **Notifications** | `GET` | `/api/v1/notifications` | JWT | List user's notifications |
 
-```
-http://localhost:8085/swagger/index.html
-```
+---
 
-### Health Check Endpoints
+## Project Structure
 
-- **Liveness**: `GET /livez` - Check if the application is alive
-- **Readiness**: `GET /readyz` - Check if the application is ready to serve traffic
-
-### Core API Endpoints
-
-#### Authentication
-- `POST /api/v1/users/register` - Register a new user
-- `POST /api/v1/users/login` - User login
-- `GET /api/v1/users/profile` - Get user profile (authenticated)
-
-#### Products
-- `POST /api/v1/products` - Create a new product (authenticated)
-- `GET /api/v1/products/{id}` - Get product by ID (authenticated)
-- `GET /api/v1/products` - List products with pagination (authenticated)
-- `PUT /api/v1/products/{id}` - Update product (authenticated)
-- `DELETE /api/v1/products/{id}` - Delete product (authenticated)
-
-#### Shopping Cart
-- `POST /api/v1/carts` - Add item to cart (authenticated)
-- `GET /api/v1/carts` - Get user's cart (authenticated)
-- `PUT /api/v1/carts/{id}` - Update cart item (authenticated)
-- `DELETE /api/v1/carts/{id}` - Remove item from cart (authenticated)
-
-#### Orders
-- `POST /api/v1/orders` - Create a new order (authenticated)
-- `GET /api/v1/orders/{id}` - Get order by ID (authenticated)
-- `GET /api/v1/orders` - List user's orders (authenticated)
-
-#### Payments
-- `POST /api/v1/payments/process` - Process payment (authenticated)
-- `POST /api/v1/payments/webhook` - Stripe webhook endpoint
-
-## Development
-
-### Project Structure
-
-```
+```text
 ├── cmd/
-│   └── scalable-ecommerce-platform/   # Application entry point
+│   └── scalable-ecommerce-platform/   # Application entry point & router setup
+├── config/
+│   └── local.yaml.example             # Sample YAML configuration
+├── docs/                              # Generated Swagger / OpenAPI specs
 ├── internal/
 │   ├── api/
 │   │   ├── handlers/                  # HTTP handlers
-│   │   └── middleware/                # HTTP middleware
-│   ├── cache/                         # Caching layer
-│   ├── config/                        # Configuration management
-│   ├── errors/                        # Error definitions
-│   ├── health/                        # Health check handlers
-│   ├── metrics/                       # Metrics collection
-│   ├── models/                        # Data models
-│   ├── repositories/                  # Data access layer
-│   ├── services/                      # Business logic
-│   └── utils/                         # Utility functions
+│   │   └── middleware/                # JWT auth & structured logging middleware
+│   ├── cache/                         # Redis caching layer & mocks
+│   ├── config/                        # Configuration loader (cleanenv)
+│   ├── errors/                        # Typed application error definitions
+│   ├── health/                        # Liveness & readiness probes
+│   ├── metrics/                       # Prometheus metrics & HTTP middleware
+│   ├── models/                        # Domain models & pagination
+│   ├── repositories/                  # PostgreSQL & Redis data access layer
+│   ├── services/                      # Core business logic
+│   ├── testutils/                     # Shared HTTP test helpers
+│   └── utils/                         # Helpers, timeouts, & response writers
 ├── pkg/
-│   ├── sendgrid/                      # SendGrid integration
-│   └── stripe/                        # Stripe integration
-├── docs/                              # API documentation
-└── prometheus/                        # Prometheus configuration
+│   ├── sendgrid/                      # SendGrid email client & mocks
+│   └── stripe/                        # Stripe payment client & mocks
+├── prometheus/                        # Prometheus scrape configuration
+├── docker-compose.yml                 # Local multi-container stack
+├── Dockerfile                         # Multi-stage distroless container build
+└── Makefile                           # Build, test, lint, and release tasks
 ```
 
-### Code Generation
+---
 
-Generate mocks and other generated code:
-
-```bash
-make generate
-make mock
-```
-
-### Linting and Formatting
+## Testing & Quality
 
 ```bash
-# Format code
-make fmt
+# Run all unit tests with race detection
+go test -race -cover ./...
 
-# Run linter
-make lint
-
-# Run go vet
-make vet
-```
-
-### Database Migrations
-
-Database schema is managed through the application. The database tables will be created automatically when the application starts if they don't exist.
-
-## Testing
-
-### Run Tests
-
-```bash
-# Run all tests
+# Run via Makefile
 make test
-
-# Run tests with coverage
 make test-coverage
-
-# Run integration tests
-make test-integration
-
-# Run benchmarks
-make benchmark
+make vet
+make lint
+make build
 ```
 
-### Test Coverage
+---
 
-The project maintains high test coverage across all modules:
-- Handlers: ~97.6%
-- Services: ~96.2%
-- Cache: 100%
-- Repositories: ~81.9%
+## Observability & Security
 
-## Deployment
+- **Metrics**: Prometheus scrapes `/metrics` (configured in `prometheus/prometheus.yaml`).
+- **Distributed Tracing**: OpenTelemetry OTLP/HTTP trace exporter with configurable sampling ratio.
+- **Structured Logging**: JSON logs via Go's standard `log/slog` enriched with user and request context.
+- **Security Controls**: HS256 JWT validation, bcrypt password hashing, `bluemonday` HTML sanitization, `go-playground/validator` input validation, parameterized SQL queries, and Redis-backed rate limiting. See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
-### Docker Deployment
-
-1. **Build the Docker image**:
-```bash
-make docker-build
-```
-
-2. **Run the container**:
-```bash
-make docker-run
-```
-
-3. **Push to registry**:
-```bash
-make docker-push
-```
-
-### Production Configuration
-
-For production deployments:
-
-1. Use environment variables for sensitive configuration
-2. Enable SSL/TLS termination
-3. Configure proper logging levels
-4. Set up monitoring and alerting
-5. Use a reverse proxy (nginx, HAProxy)
-6. Configure database connection pooling
-7. Set up Redis clustering for high availability
-
-### Environment-Specific Builds
-
-```bash
-# Build for different platforms
-make build-linux      # Linux
-make build-mac         # macOS
-make build-windows     # Windows
-make build-all         # All platforms
-```
-
-## Security
-
-### Security Features
-
-- **JWT Authentication**: Secure token-based authentication
-- **Input Validation**: Comprehensive input validation using go-playground/validator
-- **SQL Injection Protection**: Parameterized queries with sqlx
-- **XSS Protection**: HTML sanitization with bluemonday
-- **Rate Limiting**: Built-in request rate limiting
-- **CORS Support**: Configurable CORS policies
-
-### Security Best Practices
-
-1. Keep dependencies updated
-2. Use HTTPS in production
-3. Rotate JWT secrets regularly
-4. Monitor for security vulnerabilities
-5. Implement proper logging and monitoring
-6. Use environment variables for secrets
-
-## Monitoring and Observability
-
-### Metrics
-
-The application exposes Prometheus metrics at `/metrics` endpoint, including:
-- HTTP request duration and count
-- Database connection metrics
-- Redis connection metrics
-- Custom business metrics
-
-### Tracing
-
-OpenTelemetry integration provides distributed tracing:
-- HTTP request tracing
-- Database query tracing
-- External service call tracing
-
-### Logging
-
-Structured logging using Go's `slog` package with different log levels and contextual information.
+---
 
 ## Contributing
 
-Please follow these guidelines:
+1. Fork the repository (`https://github.com/Kevin-47/scalable-ecommerce-platform`)
+2. Create a feature branch (`git checkout -b feature/your-feature`)
+3. Commit your changes and ensure `go test ./...` and `go vet ./...` pass
+4. Open a Pull Request
 
-### Development Workflow
-
-1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/your-feature-name`
-3. **Make your changes**
-4. **Run tests**: `make test`
-5. **Run linters**: `make lint`
-6. **Commit your changes**: `git commit -am 'Add some feature'`
-7. **Push to the branch**: `git push origin feature/your-feature-name`
-8. **Create a Pull Request**
-
-### Code Standards
-
-- Follow Go conventions and best practices
-- Write comprehensive tests for new features
-- Update documentation as needed
-- Use meaningful commit messages
-- Ensure all CI checks pass
-
-### Reporting Issues
-
-Please use the GitHub issue tracker to report bugs or request features. Include:
-- Detailed description of the issue
-- Steps to reproduce
-- Expected vs actual behavior
-- Environment details
+---
 
 ## License
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](http://www.apache.org/licenses/LICENSE-2.0.html) file for details.
+Licensed under the Apache License 2.0 — see [LICENSE](LICENSE) for details.  
+Maintained by **kevingeorge** (`@Kevin-47`).

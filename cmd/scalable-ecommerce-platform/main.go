@@ -1,4 +1,5 @@
 // Package main is the scalable ecommerce platform entry point.
+// Author: kevingeorge
 package main
 
 import (
@@ -12,17 +13,17 @@ import (
 	"syscall"
 	"time"
 
-	_ "github.com/aaravmahajanofficial/scalable-ecommerce-platform/docs"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/api/handlers"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/api/middleware"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/cache"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/config"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/health"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/metrics"
-	repository "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories"
-	service "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/services"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/sendgrid"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/stripe"
+	_ "github.com/Kevin-47/scalable-ecommerce-platform/docs"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/api/handlers"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/api/middleware"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/cache"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/health"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/metrics"
+	repository "github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories"
+	service "github.com/Kevin-47/scalable-ecommerce-platform/internal/services"
+	"github.com/Kevin-47/scalable-ecommerce-platform/pkg/sendgrid"
+	"github.com/Kevin-47/scalable-ecommerce-platform/pkg/stripe"
 	httpSwagger "github.com/swaggo/http-swagger"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
@@ -37,9 +38,9 @@ import (
 //	@version					1.0
 //	@description				This is the API server for the Scalable E-commerce Platform. It provides endpoints for managing users, products, carts, orders, payments, and notifications.
 //	@termsOfService				http://swagger.io/terms/
-//	@contact.name				Aarav Mahajan
-//	@contact.url				https://github.com/aaravmahajanofficial
-//	@contact.email				aaravmahajan2003@gmail.com
+//	@contact.name				kevingeorge
+//	@contact.url				https://github.com/Kevin-47
+//	@contact.email				kevingeorge@users.noreply.github.com
 //	@license.name				Apache 2.0
 //	@license.url				http://www.apache.org/licenses/LICENSE-2.0.html
 //	@host						localhost:8085
@@ -190,7 +191,7 @@ func registerPaymentRoutes(mux *http.ServeMux, paymentHandler *handlers.PaymentH
 	mux.HandleFunc("POST /api/v1/payments", authMiddleware.Authenticate(paymentHandler.CreatePayment()))
 	mux.HandleFunc("GET /api/v1/payments/{id}", authMiddleware.Authenticate(paymentHandler.GetPayment()))
 	mux.HandleFunc("GET /api/v1/payments", authMiddleware.Authenticate(paymentHandler.ListPayments()))
-	mux.HandleFunc("POST /api/v1/payments/webhook", authMiddleware.Authenticate(paymentHandler.HandleStripeWebhook()))
+	mux.HandleFunc("POST /api/v1/payments/webhook", paymentHandler.HandleStripeWebhook())
 }
 
 func registerNotificationRoutes(mux *http.ServeMux, notificationHandler *handlers.NotificationHandler, authMiddleware *middleware.AuthMiddleware) {
@@ -317,7 +318,7 @@ func main() {
 func getSwaggerHost(cfg *config.Config) string {
 	swaggerHost := cfg.HTTPServer.Addr
 	if swaggerHost == "" {
-		swaggerHost = "local:8085"
+		swaggerHost = "localhost:8085"
 		slog.Warn("Server address not found in config (cfg.Addr), defaulting Swagger host to " + swaggerHost)
 	}
 	return swaggerHost

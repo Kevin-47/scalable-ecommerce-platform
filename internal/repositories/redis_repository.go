@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/api/middleware"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/config"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/api/middleware"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
 	"github.com/redis/go-redis/v9"
 )
 

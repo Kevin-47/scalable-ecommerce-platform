@@ -478,9 +478,9 @@ definitions:
 host: localhost:8085
 info:
   contact:
-    email: aaravmahajan2003@gmail.com
-    name: Aarav Mahajan
-    url: https://github.com/aaravmahajanofficial
+    email: kevingeorge@users.noreply.github.com
+    name: kevingeorge
+    url: https://github.com/Kevin-47
   description: This is the API server for the Scalable E-commerce Platform. It provides
     endpoints for managing users, products, carts, orders, payments, and notifications.
   license:

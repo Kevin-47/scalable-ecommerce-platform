@@ -1,4 +1,5 @@
 // Package health provides liveness and readiness HTTP handlers.
+// Author: kevingeorge
 package health
 
 import (
@@ -10,8 +11,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/config"
-	stripeClient "github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/stripe"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
+	stripeClient "github.com/Kevin-47/scalable-ecommerce-platform/pkg/stripe"
 	"github.com/hellofresh/health-go/v5"
 	"github.com/hellofresh/health-go/v5/checks/postgres"
 	healthRedis "github.com/hellofresh/health-go/v5/checks/redis"

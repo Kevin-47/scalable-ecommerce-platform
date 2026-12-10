@@ -1,4 +1,5 @@
 // Package middleware provides HTTP middleware.
+// Author: kevingeorge
 package middleware
 
 import (
@@ -9,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	appErrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
-	models "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/utils/response"
+	appErrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
+	models "github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/utils/response"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 )

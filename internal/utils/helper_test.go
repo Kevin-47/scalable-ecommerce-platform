@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	apperrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
-	apputils "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/utils"
+	apperrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
+	apputils "github.com/Kevin-47/scalable-ecommerce-platform/internal/utils"
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"

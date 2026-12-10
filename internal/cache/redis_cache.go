@@ -1,4 +1,5 @@
 // Package cache provides Redis-backed caching.
+// Author: kevingeorge
 package cache
 
 import (
@@ -8,7 +9,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/config"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
 	"github.com/redis/go-redis/v9"
 )
 

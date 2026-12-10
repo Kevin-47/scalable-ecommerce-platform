@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	customerrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
+	customerrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
 	"github.com/stretchr/testify/assert"
 )
 

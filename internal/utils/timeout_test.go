@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	apputils "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/utils"
+	apputils "github.com/Kevin-47/scalable-ecommerce-platform/internal/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

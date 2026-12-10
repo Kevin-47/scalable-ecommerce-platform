@@ -10,9 +10,9 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/config"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/health"
-	stripeclient "github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/stripe"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/health"
+	stripeclient "github.com/Kevin-47/scalable-ecommerce-platform/pkg/stripe"
 	"github.com/go-redis/redismock/v9"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

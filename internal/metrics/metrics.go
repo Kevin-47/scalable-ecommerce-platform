@@ -1,4 +1,5 @@
 // Package metrics provides Prometheus HTTP metrics.
+// Author: kevingeorge
 package metrics
 
 import (

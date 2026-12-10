@@ -5,9 +5,9 @@ import (
 	"database/sql"
 	"errors"
 
-	appErrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
-	repository "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories"
+	appErrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
+	repository "github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories"
 	"github.com/google/uuid"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"

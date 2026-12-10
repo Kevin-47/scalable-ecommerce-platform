@@ -6,9 +6,9 @@ import (
 	"errors"
 	"time"
 
-	appError "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
-	repository "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories"
+	appError "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
+	repository "github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories"
 	"github.com/google/uuid"
 )
 

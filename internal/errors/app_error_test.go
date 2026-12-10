@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	appErrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
+	appErrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
 )
 
 func TestAppError_Error(t *testing.T) {

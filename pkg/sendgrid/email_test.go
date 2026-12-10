@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
-	sendgrid_client "github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/sendgrid"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
+	sendgrid_client "github.com/Kevin-47/scalable-ecommerce-platform/pkg/sendgrid"
 	"github.com/sendgrid/sendgrid-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

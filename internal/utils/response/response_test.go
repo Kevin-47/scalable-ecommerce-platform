@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	apperrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/utils/response"
+	apperrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/utils/response"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

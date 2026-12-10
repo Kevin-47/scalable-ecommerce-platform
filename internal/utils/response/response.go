@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	apperrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
+	apperrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
 )
 
 type APIResponse struct {

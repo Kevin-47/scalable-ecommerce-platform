@@ -7,7 +7,7 @@ package mocks
 import (
 	"context"
 
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
 	"github.com/sendgrid/sendgrid-go"
 	mock "github.com/stretchr/testify/mock"
 )

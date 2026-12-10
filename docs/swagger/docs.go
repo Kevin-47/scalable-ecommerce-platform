@@ -11,9 +11,9 @@ const docTemplate = `{
         "title": "{{.Title}}",
         "termsOfService": "http://swagger.io/terms/",
         "contact": {
-            "name": "Aarav Mahajan",
-            "url": "https://github.com/aaravmahajanofficial",
-            "email": "aaravmahajan2003@gmail.com"
+            "name": "kevingeorge",
+            "url": "https://github.com/Kevin-47",
+            "email": "kevingeorge@users.noreply.github.com"
         },
         "license": {
             "name": "Apache 2.0",

@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"time"
 
-	apperrors "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/errors"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/models"
-	repository "github.com/aaravmahajanofficial/scalable-ecommerce-platform/internal/repositories"
-	"github.com/aaravmahajanofficial/scalable-ecommerce-platform/pkg/sendgrid"
+	apperrors "github.com/Kevin-47/scalable-ecommerce-platform/internal/errors"
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
+	repository "github.com/Kevin-47/scalable-ecommerce-platform/internal/repositories"
+	"github.com/Kevin-47/scalable-ecommerce-platform/pkg/sendgrid"
 	"github.com/google/uuid"
 )
 
