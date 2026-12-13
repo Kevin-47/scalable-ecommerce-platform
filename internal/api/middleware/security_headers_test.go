@@ -19,7 +19,7 @@ func TestSecurityHeaders(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}))
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/products", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/products", http.NoBody)
 	rec := httptest.NewRecorder()
 
 	handler.ServeHTTP(rec, req)

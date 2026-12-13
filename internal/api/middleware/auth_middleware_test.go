@@ -194,11 +194,12 @@ func TestRequireRole(t *testing.T) {
 
 	next := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("allowed"))
+		_, err := w.Write([]byte("allowed"))
+		assert.NoError(t, err)
 	})
 
 	t.Run("missing claims returns 401", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/products", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/products", http.NoBody)
 		rec := httptest.NewRecorder()
 
 		mw.RequireRole(models.RoleAdmin)(next).ServeHTTP(rec, req)
@@ -206,7 +207,7 @@ func TestRequireRole(t *testing.T) {
 	})
 
 	t.Run("default empty role treated as customer and denied for admin route", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/products", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/products", http.NoBody)
 		ctx := context.WithValue(req.Context(), middleware.UserContextKey, &models.Claims{
 			UserID: uuid.New(),
 			Email:  "customer@example.com",
@@ -218,7 +219,7 @@ func TestRequireRole(t *testing.T) {
 	})
 
 	t.Run("admin role allowed", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/products", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/products", http.NoBody)
 		ctx := context.WithValue(req.Context(), middleware.UserContextKey, &models.Claims{
 			UserID: uuid.New(),
 			Email:  "admin@example.com",

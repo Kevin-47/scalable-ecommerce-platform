@@ -25,7 +25,9 @@ func setupTestRedisCache(t *testing.T) cache.Cache {
 	t.Helper()
 	mr := miniredis.RunT(t)
 	client := redis.NewClient(&redis.Options{Addr: mr.Addr()})
-	t.Cleanup(func() { _ = client.Close() })
+	t.Cleanup(func() {
+		assert.NoError(t, client.Close())
+	})
 	return cache.NewRedisCache(client, &config.CacheConfig{DefaultTTL: time.Minute})
 }
 
@@ -39,11 +41,12 @@ func TestIdempotencyMiddleware(t *testing.T) {
 		handler := mw(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			calls++
 			w.WriteHeader(http.StatusCreated)
-			_, _ = w.Write([]byte(`{"ok":true}`))
+			_, err := w.Write([]byte(`{"ok":true}`))
+			assert.NoError(t, err)
 		}))
 
 		for range 2 {
-			req := httptest.NewRequest(http.MethodPost, "/api/v1/orders", nil)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/orders", http.NoBody)
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, req)
 			assert.Equal(t, http.StatusCreated, rec.Code)
@@ -57,12 +60,13 @@ func TestIdempotencyMiddleware(t *testing.T) {
 			calls++
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
-			_, _ = w.Write([]byte(`{"id":"order-123"}`))
+			_, err := w.Write([]byte(`{"id":"order-123"}`))
+			assert.NoError(t, err)
 		}))
 
 		userID := uuid.New()
 		makeReq := func() *http.Request {
-			req := httptest.NewRequest(http.MethodPost, "/api/v1/orders", nil)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/orders", http.NoBody)
 			req.Header.Set(middleware.IdempotencyKeyHeader, "idem-key-1")
 			ctx := context.WithValue(req.Context(), middleware.UserContextKey, &models.Claims{UserID: userID})
 			return req.WithContext(ctx)
@@ -88,7 +92,7 @@ func TestIdempotencyMiddleware(t *testing.T) {
 			w.WriteHeader(http.StatusOK)
 		}))
 
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/orders", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/orders", http.NoBody)
 		req.Header.Set(middleware.IdempotencyKeyHeader, strings.Repeat("a", 129))
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
