@@ -71,9 +71,7 @@ func TestReservation_ConcurrentOptimisticLocking(t *testing.T) {
 	var insufficient atomic.Int32
 
 	for range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			_, reserveErr := svc.Reserve(t.Context(), uuid.New(), productID, 1, time.Minute)
 			if reserveErr == nil {
 				succeeded.Add(1)
@@ -82,7 +80,7 @@ func TestReservation_ConcurrentOptimisticLocking(t *testing.T) {
 			if errors.Is(reserveErr, inventory.ErrInsufficientStock) {
 				insufficient.Add(1)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 

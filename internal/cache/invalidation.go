@@ -58,7 +58,7 @@ func (d *DistributedInvalidator) OriginID() string {
 
 // PublishKey broadcasts a key invalidation event to all listening regions.
 func (d *DistributedInvalidator) PublishKey(ctx context.Context, key string) error {
-	return d.publish(ctx, InvalidationEvent{
+	return d.publish(ctx, &InvalidationEvent{
 		Key:       key,
 		Region:    d.region,
 		OriginID:  d.originID,
@@ -66,7 +66,7 @@ func (d *DistributedInvalidator) PublishKey(ctx context.Context, key string) err
 	})
 }
 
-func (d *DistributedInvalidator) publish(ctx context.Context, ev InvalidationEvent) error {
+func (d *DistributedInvalidator) publish(ctx context.Context, ev *InvalidationEvent) error {
 	payload, err := json.Marshal(ev)
 	if err != nil {
 		return fmt.Errorf("failed to marshal invalidation event: %w", err)
@@ -99,22 +99,26 @@ func (d *DistributedInvalidator) Listen(ctx context.Context, onEvent func(Invali
 			if !ok {
 				return nil
 			}
-			var ev InvalidationEvent
-			if err := json.Unmarshal([]byte(msg.Payload), &ev); err != nil {
-				slog.Warn("Invalid cache invalidation payload", slog.String("error", err.Error()))
-				continue
-			}
-			if ev.OriginID == d.originID {
-				continue
-			}
-			if d.cache != nil && ev.Key != "" {
-				if err := d.cache.Delete(ctx, ev.Key); err != nil {
-					slog.Warn("Failed to delete invalidated cache key", slog.String("key", ev.Key), slog.String("error", err.Error()))
-				}
-			}
-			if onEvent != nil {
-				onEvent(ev)
-			}
+			d.handleMessage(ctx, msg.Payload, onEvent)
 		}
+	}
+}
+
+func (d *DistributedInvalidator) handleMessage(ctx context.Context, payload string, onEvent func(InvalidationEvent)) {
+	var ev InvalidationEvent
+	if err := json.Unmarshal([]byte(payload), &ev); err != nil {
+		slog.Warn("Invalid cache invalidation payload", slog.String("error", err.Error()))
+		return
+	}
+	if ev.OriginID == d.originID {
+		return
+	}
+	if d.cache != nil && ev.Key != "" {
+		if err := d.cache.Delete(ctx, ev.Key); err != nil {
+			slog.Warn("Failed to delete invalidated cache key", slog.String("key", ev.Key), slog.String("error", err.Error()))
+		}
+	}
+	if onEvent != nil {
+		onEvent(ev)
 	}
 }

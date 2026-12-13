@@ -36,9 +36,9 @@ func TestDistributedInvalidator(t *testing.T) {
 
 	received := make(chan cache.InvalidationEvent, 1)
 	go func() {
-		_ = subscriber.Listen(ctx, func(ev cache.InvalidationEvent) {
+		assert.NoError(t, subscriber.Listen(ctx, func(ev cache.InvalidationEvent) {
 			received <- ev
-		})
+		}))
 	}()
 
 	// Give subscriber a brief moment to complete SUBSCRIBE handshake

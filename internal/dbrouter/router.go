@@ -21,7 +21,7 @@ type Router struct {
 	region   string
 	primary  *sql.DB
 	replicas []*ReplicaEntry
-	counter  atomic.Uint64
+	counter  atomic.Int64
 	mu       sync.RWMutex
 }
 
