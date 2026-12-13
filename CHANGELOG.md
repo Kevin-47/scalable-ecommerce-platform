@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.0] - 2026-12-13
+
+### Added
+- **Multi-Region Read-Replica Routing (`internal/dbrouter`)**: Round-robin healthy read-replica selection with automatic primary fallback and regional metadata.
+- **Distributed Cache Invalidation (`internal/cache/invalidation.go`)**: Redis Pub/Sub cross-region key eviction with origin deduplication.
+- **Internal Service Gateway & gRPC Contract (`proto/ecommerce/v1/ecommerce.proto`, `internal/gateway`)**: Protobuf service definitions (`ProductService`, `OrderService`, `InventoryService`) and service-token-authenticated internal HTTP/RPC gateway endpoints.
+
+## [1.5.0] - 2026-12-13
+
+### Added
+- **Inventory Reservations (`internal/inventory`)**: Optimistic-locking (`Version` CAS) stock reservation during checkout with automatic conflict retries, `Confirm` / `Release` lifecycle transitions, and TTL-based stale reservation expiration.
+- **Database Migration (`migrations/000002_inventory_reservations.up.sql`, `.down.sql`)**: Added `products.version` column and `inventory_reservations` table with expiration and lookup indexes.
+
+## [1.4.0] - 2026-12-13
+
+### Added
+- **Async Event Workers (`internal/queue`)**: Redis Streams job queue (`Enqueue`, `Consume`, `Ack`, `RetryOrDeadLetter`) with consumer groups, dead-letter stream (`:dlq`), `WorkerPool`, and decoupled SendGrid email notification handler.
+
 ## [1.0.0] - 2026-12-13
 
 Initial production-ready release of the **Scalable E-commerce Platform** REST API, observability stack, and CI/CD release pipeline.

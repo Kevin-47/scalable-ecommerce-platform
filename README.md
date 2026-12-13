@@ -93,11 +93,9 @@ flowchart LR
 - [x] **v1.1 — Database Migrations & Seeding**: Versioned SQL schema (`migrations/000001_init_schema.up.sql`, `.down.sql`) and local seed data (`migrations/seed.sql`).
 - [x] **v1.2 — Security Headers & Idempotency Protection**: Standard HTTP security headers (`SecurityHeaders`) and Redis-backed `Idempotency-Key` middleware on order and payment creation endpoints.
 - [x] **v1.3 — Role-Based Access Control (RBAC)**: `customer` and `admin` user/claim roles with `RequireRole` authorization middleware.
-
-### Upcoming Roadmap
-- [ ] **v1.4 — Async Event Workers**: Background job queue (Redis Streams / NATS) for decoupled email notifications and webhook retries.
-- [ ] **v1.5 — Inventory Reservations**: Optimistic locking / stock reservation during checkout.
-- [ ] **v2.0 — Multi-Region & GraphQL/gRPC Gateway**: Read-replica routing, distributed cache invalidation, and optional gRPC internal service endpoints.
+- [x] **v1.4 — Async Event Workers**: Redis Streams background job queue (`internal/queue`) with consumer groups, retries, dead-letter stream, and decoupled email/webhook workers.
+- [x] **v1.5 — Inventory Reservations**: Optimistic-locking stock reservation (`internal/inventory`) with versioned CAS checks, TTL expiration, and PostgreSQL schema migration (`migrations/000002_inventory_reservations.up.sql`).
+- [x] **v2.0 — Multi-Region & Internal Gateway**: Read-replica SQL routing (`internal/dbrouter`), Redis Pub/Sub distributed cache invalidation (`internal/cache/invalidation.go`), gRPC proto contract (`proto/ecommerce/v1/ecommerce.proto`), and internal service gateway (`internal/gateway`).
 
 ---
 
@@ -206,12 +204,16 @@ All API routes are prefixed with `/api/v1`. Protected routes require `Authorizat
 │   ├── api/
 │   │   ├── handlers/                  # HTTP handlers
 │   │   └── middleware/                # JWT auth, RBAC, security headers, idempotency & logging
-│   ├── cache/                         # Redis caching layer & mocks
+│   ├── cache/                         # Redis caching layer, distributed invalidation & mocks
 │   ├── config/                        # Configuration loader (cleanenv)
+│   ├── dbrouter/                      # Multi-region primary/read-replica SQL router
 │   ├── errors/                        # Typed application error definitions
+│   ├── gateway/                       # Internal RPC-style service gateway
 │   ├── health/                        # Liveness & readiness probes
+│   ├── inventory/                     # Optimistic-locking stock reservation service
 │   ├── metrics/                       # Prometheus metrics & HTTP middleware
 │   ├── models/                        # Domain models & pagination
+│   ├── queue/                         # Redis Streams async event queue & worker pool
 │   ├── repositories/                  # PostgreSQL & Redis data access layer
 │   ├── services/                      # Core business logic
 │   ├── testutils/                     # Shared HTTP test helpers
@@ -221,6 +223,7 @@ All API routes are prefixed with `/api/v1`. Protected routes require `Authorizat
 │   └── stripe/                        # Stripe payment client & mocks
 ├── prometheus/                        # Prometheus scrape configuration
 ├── migrations/                        # PostgreSQL schema migrations & seed SQL
+├── proto/                             # gRPC / Protobuf service contracts
 ├── docker-compose.yml                 # Local multi-container stack
 ├── Dockerfile                         # Multi-stage distroless container build
 └── Makefile                           # Build, test, lint, and release tasks
