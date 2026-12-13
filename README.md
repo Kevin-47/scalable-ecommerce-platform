@@ -23,6 +23,7 @@ A modern, production-grade e-commerce backend platform built with Go, engineered
 - [API Endpoints](#api-endpoints)
 - [Project Structure](#project-structure)
 - [Testing & Quality](#testing--quality)
+- [Releases & Versioning](#releases--versioning)
 - [Observability & Security](#observability--security)
 - [Contributing](#contributing)
 - [License](#license)
@@ -242,6 +243,35 @@ make test-coverage
 make vet
 make lint
 make build
+```
+
+---
+
+## Releases & Versioning
+
+This project follows [Semantic Versioning](https://semver.org/) and documents all releases in [CHANGELOG.md](CHANGELOG.md).
+
+### Pre-built Binaries
+
+Every `v*.*.*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to publish a GitHub Release with pre-built binaries and SHA-256 checksums:
+- `scalable-ecommerce-platform-linux-amd64`
+- `scalable-ecommerce-platform-linux-arm64`
+- `scalable-ecommerce-platform-darwin-amd64`
+- `scalable-ecommerce-platform-darwin-arm64`
+- `scalable-ecommerce-platform-windows-amd64.exe`
+- `checksums.txt`
+
+Verify a downloaded binary with:
+
+```bash
+sha256sum -c checksums.txt --ignore-missing
+```
+
+### Publishing a New Release
+
+```bash
+git tag -a v1.1.0 -m "Release v1.1.0"
+git push origin v1.1.0
 ```
 
 ---

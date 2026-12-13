@@ -1,0 +1,33 @@
+# GitHub automatic release notes configuration
+# Author: kevingeorge
+
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot[bot]
+      - renovate[bot]
+  categories:
+    - title: Features & Enhancements
+      labels:
+        - feat
+        - enhancement
+    - title: Security
+      labels:
+        - security
+    - title: Bug Fixes
+      labels:
+        - fix
+        - bug
+    - title: Documentation
+      labels:
+        - docs
+        - documentation
+    - title: CI/CD & Maintenance
+      labels:
+        - ci
+        - chore
+    - title: Other Changes
+      labels:
+        - "*"
