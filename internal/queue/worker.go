@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"sync"
 
+	"github.com/Kevin-47/scalable-ecommerce-platform/internal/models"
 	"github.com/Kevin-47/scalable-ecommerce-platform/pkg/sendgrid"
 )
 
@@ -100,6 +101,10 @@ func NewEmailNotificationHandler(emailSvc sendgrid.EmailService) HandlerFunc {
 		if err := json.Unmarshal(ev.Payload, &payload); err != nil {
 			return fmt.Errorf("invalid email notification payload: %w", err)
 		}
-		return emailSvc.SendEmail(ctx, payload.To, payload.Subject, payload.Body)
+		return emailSvc.Send(ctx, &models.EmailNotificationRequest{
+			To:      payload.To,
+			Subject: payload.Subject,
+			Content: payload.Body,
+		})
 	}
 }
