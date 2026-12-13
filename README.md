@@ -1,9 +1,7 @@
 # Scalable E-commerce Platform
 
 [![Go Version](https://img.shields.io/badge/Go-1.26.5-00ADD8?style=flat&logo=go)](https://go.dev/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/Kevin-47/scalable-ecommerce-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Kevin-47/scalable-ecommerce-platform/actions/workflows/ci.yml)
-[![Author](https://img.shields.io/badge/Author-kevingeorge-1f2937?style=flat&logo=github)](https://github.com/Kevin-47)
 
 A modern, production-grade e-commerce backend platform built with Go, engineered for high scalability, fault tolerance, observability, and clean maintainability. It provides a comprehensive RESTful API for managing users, product catalogs, shopping carts, orders, Stripe payments, and SendGrid email notifications.
 
@@ -26,7 +24,6 @@ A modern, production-grade e-commerce backend platform built with Go, engineered
 - [Releases & Versioning](#releases--versioning)
 - [Observability & Security](#observability--security)
 - [Contributing](#contributing)
-- [License](#license)
 
 ---
 
@@ -295,7 +292,4 @@ git push origin v1.1.0
 
 ---
 
-## License
-
-Licensed under the Apache License 2.0 — see [LICENSE](LICENSE) for details.  
 Maintained by **kevingeorge** (`@Kevin-47`).

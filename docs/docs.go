@@ -15,10 +15,6 @@ const docTemplate = `{
             "url": "https://github.com/Kevin-47",
             "email": "kevingeorge@users.noreply.github.com"
         },
-        "license": {
-            "name": "Apache 2.0",
-            "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
-        },
         "version": "{{.Version}}"
     },
     "host": "{{.Host}}",

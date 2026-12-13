@@ -488,9 +488,6 @@ info:
     url: https://github.com/Kevin-47
   description: This is the API server for the Scalable E-commerce Platform. It provides
     endpoints for managing users, products, carts, orders, payments, and notifications.
-  license:
-    name: Apache 2.0
-    url: http://www.apache.org/licenses/LICENSE-2.0.html
   termsOfService: http://swagger.io/terms/
   title: Scalable E-commerce Platform API
   version: "1.0"

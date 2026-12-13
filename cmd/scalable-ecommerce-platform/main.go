@@ -41,8 +41,6 @@ import (
 //	@contact.name				kevingeorge
 //	@contact.url				https://github.com/Kevin-47
 //	@contact.email				kevingeorge@users.noreply.github.com
-//	@license.name				Apache 2.0
-//	@license.url				http://www.apache.org/licenses/LICENSE-2.0.html
 //	@host						localhost:8085
 //	@BasePath					/api/v1
 //	@securityDefinitions.apikey	BearerAuth
