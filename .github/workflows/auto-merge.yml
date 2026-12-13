@@ -35,7 +35,10 @@ jobs:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          [ -n "$GH_TOKEN" ] || { echo "::error::AUTOUPDATE_PAT is not configured"; exit 1; }
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::AUTOUPDATE_PAT is not configured; skipping auto-merge"
+            exit 0
+          fi
 
           ensure_pat_automerge() {
             local num="$1"

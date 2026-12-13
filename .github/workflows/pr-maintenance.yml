@@ -26,7 +26,10 @@ jobs:
           GH_TOKEN: ${{ secrets.AUTOUPDATE_PAT }}
           REPO: ${{ github.repository }}
         run: |
-          [ -n "$GH_TOKEN" ] || { echo "::error::AUTOUPDATE_PAT is not configured"; exit 1; }
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::AUTOUPDATE_PAT is not configured; skipping PR queue maintenance"
+            exit 0
+          fi
 
           prs=$(gh pr list --repo "$REPO" --state open --base main --limit 100             --json number,isDraft,headRepositoryOwner             --jq '[.[] | select(.isDraft == false and .headRepositoryOwner.login == "'"${REPO%%/*}"'")] | sort_by(.number) | .[].number')
 
@@ -91,7 +94,7 @@ jobs:
   auto-comment-merge-conflicts:
     name: Comment on merge conflicts
     needs: update-next-pr
-    if: ${{ !cancelled() && github.event_name != 'schedule' }}
+    if: ${{ success() && github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

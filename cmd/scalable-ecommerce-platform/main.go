@@ -115,6 +115,7 @@ func setupRouter(cfg *config.Config, repos *repository.Repositories, jwtKey []by
 
 	// Middleware Init
 	authMiddleware := middleware.NewAuthMiddleware(jwtKey)
+	idempotencyMiddleware := middleware.Idempotency(repos.Cache, cfg.Cache.DefaultTTL)
 
 	slog.Info("Storage Initialized", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
 
@@ -138,8 +139,8 @@ func setupRouter(cfg *config.Config, repos *repository.Repositories, jwtKey []by
 	registerUserRoutes(apiMux, userHandler, authMiddleware)
 	registerProductRoutes(apiMux, productHandler, authMiddleware)
 	registerCartRoutes(apiMux, cartHandler, authMiddleware)
-	registerOrderRoutes(apiMux, orderHandler, authMiddleware)
-	registerPaymentRoutes(apiMux, paymentHandler, authMiddleware)
+	registerOrderRoutes(apiMux, orderHandler, authMiddleware, idempotencyMiddleware)
+	registerPaymentRoutes(apiMux, paymentHandler, authMiddleware, idempotencyMiddleware)
 	registerNotificationRoutes(apiMux, notificationHandler, authMiddleware)
 
 	// Main router
@@ -153,6 +154,7 @@ func setupRouter(cfg *config.Config, repos *repository.Repositories, jwtKey []by
 	slog.Info("Swagger UI available at http://" + swaggerHost + "/swagger/index.html")
 
 	var apiHandler http.Handler = apiMux
+	apiHandler = middleware.SecurityHeaders(apiHandler)
 	apiHandler = middleware.Logging(apiHandler)
 	apiHandler = metrics.Middleware(apiHandler)
 	apiHandler = otelhttp.NewHandler(apiHandler, cfg.OTel.ServiceName)
@@ -180,15 +182,15 @@ func registerCartRoutes(mux *http.ServeMux, cartHandler *handlers.CartHandler, a
 	mux.HandleFunc("PUT /api/v1/carts/items", authMiddleware.Authenticate(cartHandler.UpdateQuantity()))
 }
 
-func registerOrderRoutes(mux *http.ServeMux, orderHandler *handlers.OrderHandler, authMiddleware *middleware.AuthMiddleware) {
-	mux.HandleFunc("POST /api/v1/orders", authMiddleware.Authenticate(orderHandler.CreateOrder()))
+func registerOrderRoutes(mux *http.ServeMux, orderHandler *handlers.OrderHandler, authMiddleware *middleware.AuthMiddleware, idempotency func(http.Handler) http.HandlerFunc) {
+	mux.HandleFunc("POST /api/v1/orders", authMiddleware.Authenticate(idempotency(orderHandler.CreateOrder())))
 	mux.HandleFunc("GET /api/v1/orders/{id}", authMiddleware.Authenticate(orderHandler.GetOrder()))
 	mux.HandleFunc("GET /api/v1/orders", authMiddleware.Authenticate(orderHandler.ListOrders()))
 	mux.HandleFunc("PATCH /api/v1/orders/{id}/status", authMiddleware.Authenticate(orderHandler.UpdateOrderStatus()))
 }
 
-func registerPaymentRoutes(mux *http.ServeMux, paymentHandler *handlers.PaymentHandler, authMiddleware *middleware.AuthMiddleware) {
-	mux.HandleFunc("POST /api/v1/payments", authMiddleware.Authenticate(paymentHandler.CreatePayment()))
+func registerPaymentRoutes(mux *http.ServeMux, paymentHandler *handlers.PaymentHandler, authMiddleware *middleware.AuthMiddleware, idempotency func(http.Handler) http.HandlerFunc) {
+	mux.HandleFunc("POST /api/v1/payments", authMiddleware.Authenticate(idempotency(paymentHandler.CreatePayment())))
 	mux.HandleFunc("GET /api/v1/payments/{id}", authMiddleware.Authenticate(paymentHandler.GetPayment()))
 	mux.HandleFunc("GET /api/v1/payments", authMiddleware.Authenticate(paymentHandler.ListPayments()))
 	mux.HandleFunc("POST /api/v1/payments/webhook", paymentHandler.HandleStripeWebhook())

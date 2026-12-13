@@ -8,11 +8,19 @@ import (
 	"github.com/google/uuid"
 )
 
+const (
+	// RoleCustomer is the default role assigned to registered shoppers.
+	RoleCustomer = "customer"
+	// RoleAdmin is the privileged role for catalog and order management.
+	RoleAdmin = "admin"
+)
+
 type User struct {
 	ID        uuid.UUID `json:"id"`
 	Name      string    `json:"name"       validate:"required"`
 	Username  string    `json:"username"   validate:"required"`
 	Email     string    `json:"email"      validate:"required"`
+	Role      string    `json:"role,omitempty"`
 	Password  string    `json:"-"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -46,6 +54,7 @@ type LoginResponse struct {
 type Claims struct {
 	UserID uuid.UUID `json:"user_id"`
 	Email  string    `json:"email"`
+	Role   string    `json:"role,omitempty"`
 	jwt.RegisteredClaims
 }
 

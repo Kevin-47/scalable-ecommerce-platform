@@ -36,11 +36,14 @@ The platform follows a **layered Clean Architecture** pattern that separates HTT
 ```mermaid
 flowchart LR
     Client([Client / Frontend / Stripe]) --> OTel[OpenTelemetry + Metrics + Logging]
-    OTel --> Router[HTTP ServeMux /api/v1]
-    Router --> Auth[JWT Auth Middleware]
+    OTel --> SecHeaders[Security Headers + Request ID]
+    SecHeaders --> Router[HTTP ServeMux /api/v1]
+    Router --> Auth[JWT Auth + RBAC Middleware]
+    Router --> Idem[Idempotency-Key Middleware]
     Router --> Webhook[Stripe Webhook Signature Check]
 
     Auth --> Handlers[API Handlers]
+    Idem --> Handlers
     Webhook --> Handlers
 
     Handlers --> Services[Business Services]
@@ -56,8 +59,8 @@ flowchart LR
 
 ### Core Design Principles
 - **Interface-Driven Decoupling**: Every repository, cache, service, and external client (`Stripe`, `SendGrid`) is backed by an interface with generated mocks for isolated unit testing.
-- **Resilient Middleware Pipeline**: Requests flow through OpenTelemetry tracing (`otelhttp`), Prometheus instrumentation, structured `slog` request logging, and HS256 JWT authentication.
-- **Cache-Aside & Rate Limiting**: Redis powers both low-latency caching with configurable TTLs and sliding-window rate limiting on sensitive endpoints.
+- **Resilient Middleware Pipeline**: Requests flow through OpenTelemetry tracing (`otelhttp`), Prometheus instrumentation, structured `slog` request logging with `X-Request-ID`, HTTP security headers, HS256 JWT authentication with RBAC (`RequireRole`), and Redis-backed `Idempotency-Key` protection.
+- **Cache-Aside & Rate Limiting**: Redis powers low-latency caching with configurable TTLs, idempotent response replay on mutating endpoints, and sliding-window rate limiting on sensitive endpoints.
 - **Graceful Shutdown**: Listens for `SIGINT`/`SIGTERM`, drains active HTTP connections within the configured timeout, and cleanly closes database, Redis, and OTel tracer resources.
 - **Container-First Deployment**: Multi-stage `Dockerfile` produces a minimal, non-root `distroless` runtime image.
 
@@ -89,12 +92,13 @@ flowchart LR
 - [x] **M3 — External Integrations**: Stripe payment & webhook processing and SendGrid email delivery behind mockable interfaces.
 - [x] **M4 — Observability & Reliability**: OpenTelemetry tracing, Prometheus metrics, `/livez` & `/readyz` health checks, and Redis rate limiting.
 - [x] **M5 — Testing & CI/CD**: Unit tests across handlers, services, repositories, cache, and middleware, plus GitHub Actions CI, CodeQL, security scanning, and multi-platform release workflows.
+- [x] **v1.1 — Database Migrations & Seeding**: Versioned SQL schema (`migrations/000001_init_schema.up.sql`, `.down.sql`) and local seed data (`migrations/seed.sql`).
+- [x] **v1.2 — Security Headers & Idempotency Protection**: Standard HTTP security headers (`SecurityHeaders`) and Redis-backed `Idempotency-Key` middleware on order and payment creation endpoints.
+- [x] **v1.3 — Role-Based Access Control (RBAC)**: `customer` and `admin` user/claim roles with `RequireRole` authorization middleware.
 
 ### Upcoming Roadmap
-- [ ] **v1.1 — Database Migrations & Seeding**: Versioned SQL migrations (`golang-migrate`) and seed scripts for local development.
-- [ ] **v1.2 — Inventory Reservations & Idempotency**: Optimistic locking / stock reservation during checkout and idempotency keys on order/payment creation.
-- [ ] **v1.3 — Role-Based Access Control (RBAC)**: Distinct `customer` and `admin` scopes for catalog management and order fulfillment.
 - [ ] **v1.4 — Async Event Workers**: Background job queue (Redis Streams / NATS) for decoupled email notifications and webhook retries.
+- [ ] **v1.5 — Inventory Reservations**: Optimistic locking / stock reservation during checkout.
 - [ ] **v2.0 — Multi-Region & GraphQL/gRPC Gateway**: Read-replica routing, distributed cache invalidation, and optional gRPC internal service endpoints.
 
 ---
@@ -203,7 +207,7 @@ All API routes are prefixed with `/api/v1`. Protected routes require `Authorizat
 ├── internal/
 │   ├── api/
 │   │   ├── handlers/                  # HTTP handlers
-│   │   └── middleware/                # JWT auth & structured logging middleware
+│   │   └── middleware/                # JWT auth, RBAC, security headers, idempotency & logging
 │   ├── cache/                         # Redis caching layer & mocks
 │   ├── config/                        # Configuration loader (cleanenv)
 │   ├── errors/                        # Typed application error definitions
@@ -218,6 +222,7 @@ All API routes are prefixed with `/api/v1`. Protected routes require `Authorizat
 │   ├── sendgrid/                      # SendGrid email client & mocks
 │   └── stripe/                        # Stripe payment client & mocks
 ├── prometheus/                        # Prometheus scrape configuration
+├── migrations/                        # PostgreSQL schema migrations & seed SQL
 ├── docker-compose.yml                 # Local multi-container stack
 ├── Dockerfile                         # Multi-stage distroless container build
 └── Makefile                           # Build, test, lint, and release tasks
@@ -246,7 +251,8 @@ make build
 - **Metrics**: Prometheus scrapes `/metrics` (configured in `prometheus/prometheus.yaml`).
 - **Distributed Tracing**: OpenTelemetry OTLP/HTTP trace exporter with configurable sampling ratio.
 - **Structured Logging**: JSON logs via Go's standard `log/slog` enriched with user and request context.
-- **Security Controls**: HS256 JWT validation, bcrypt password hashing, `bluemonday` HTML sanitization, `go-playground/validator` input validation, parameterized SQL queries, and Redis-backed rate limiting. See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+- **Security Controls**: HS256 JWT validation, RBAC (`RequireRole`), HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), Redis-backed `Idempotency-Key` replay protection, bcrypt password hashing, `bluemonday` HTML sanitization, `go-playground/validator` input validation, parameterized SQL queries, and Redis-backed rate limiting. See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+- **Automated CI & Security Scanning**: GitHub Actions runs `golangci-lint`, `go vet`, `go test -race`, cross-platform builds, `CodeQL`, `gosec`, and `govulncheck`.
 
 ---
 

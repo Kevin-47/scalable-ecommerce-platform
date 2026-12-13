@@ -7,6 +7,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -99,5 +100,38 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.HandlerFunc {
 
 		requestScopedLogger.Info("User authenticated")
 		next.ServeHTTP(w, r.WithContext(ctx))
+	}
+}
+
+// RequireRole enforces role-based access control using the authenticated user's JWT claims.
+// If a token carries no role claim, it defaults to models.RoleCustomer.
+func (m *AuthMiddleware) RequireRole(allowedRoles ...string) func(http.Handler) http.HandlerFunc {
+	return func(next http.Handler) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			logger := LoggerFromContext(r.Context())
+
+			claims, ok := r.Context().Value(UserContextKey).(*models.Claims)
+			if !ok || claims == nil {
+				logger.Warn("Missing user claims in role check")
+				response.Error(w, appErrors.UnauthorizedError("Authentication required"))
+				return
+			}
+
+			role := claims.Role
+			if role == "" {
+				role = models.RoleCustomer
+			}
+
+			if !slices.Contains(allowedRoles, role) {
+				logger.Warn("Insufficient role permissions",
+					slog.String("userId", claims.UserID.String()),
+					slog.String("role", role),
+				)
+				response.Error(w, appErrors.ForbiddenError("Insufficient permissions"))
+				return
+			}
+
+			next.ServeHTTP(w, r)
+		}
 	}
 }

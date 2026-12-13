@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/XSAM/otelsql"
 	"github.com/Kevin-47/scalable-ecommerce-platform/internal/cache"
 	"github.com/Kevin-47/scalable-ecommerce-platform/internal/config"
+	"github.com/XSAM/otelsql"
 	_ "github.com/lib/pq" // postgres driver
 	"github.com/redis/go-redis/v9"
 	semconv "go.opentelemetry.io/otel/semconv/v1.27.0"

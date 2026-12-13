@@ -1,3 +1,4 @@
+// Package service provides core business logic services.
 // Author: kevingeorge
 package service
 
